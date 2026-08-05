@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Resale value calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12181B;
+    --ink-soft:#3A4348;
+    --paper:#F6F4EF;
+    --panel:#FFFFFF;
+    --line:#DEDACD;
+    --rust:#C4552E;
+    --moss:#2F5D4C;
+    --moss-soft:#E7EFEA;
+    --rust-soft:#F6E6DE;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:48px 24px 80px;}
+  header{margin-bottom:36px;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--rust);
+    margin:0 0 10px;
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:34px;
+    line-height:1.15;
+    margin:0 0 12px;
+    letter-spacing:-0.01em;
+  }
+  .sub{
+    font-size:15px;
+    color:var(--ink-soft);
+    max-width:560px;
+    line-height:1.6;
+    margin:0;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    margin-bottom:1px;
+  }
+  .field{
+    background:var(--panel);
+    padding:20px 24px;
+  }
+  .field.span2{grid-column:1/-1;}
+  label{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:8px;
+  }
+  input, select{
+    width:100%;
+    border:none;
+    background:transparent;
+    font-family:'Space Grotesk', sans-serif;
+    font-size:20px;
+    color:var(--ink);
+    padding:2px 0;
+    outline:none;
+  }
+  select{cursor:pointer; appearance:none; -webkit-appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2312181B' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat:no-repeat; background-position:right 0 center; padding-right:20px;
+  }
+  input[type="date"]{font-family:'IBM Plex Mono', monospace; font-size:16px;}
+  input:focus, select:focus{border-bottom:1px solid var(--rust);}
+  .custom-row{display:none;}
+  .results{
+    display:grid;
+    grid-template-columns:1.3fr 1fr 1fr;
+    gap:1px;
+    background:var(--ink);
+    border:1px solid var(--ink);
+    margin:32px 0;
+  }
+  .stat{background:var(--ink); color:#fff; padding:24px;}
+  .stat .k{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:#9AA5A0;
+    margin:0 0 10px;
+  }
+  .stat .v{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:28px;
+    margin:0;
+  }
+  .stat.accent{background:var(--rust);}
+  .stat.accent .k{color:#F0C9B8;}
+  .chart-block{margin-top:8px;}
+  .chart-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:10px;
+  }
+  .chart-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:16px;
+    margin:0;
+  }
+  .legend{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+  }
+  .legend span{display:inline-flex; align-items:center; gap:6px; margin-left:14px;}
+  .dot{width:8px; height:8px; border-radius:50%; display:inline-block;}
+  svg{width:100%; height:auto; display:block; background:var(--panel); border:1px solid var(--line);}
+  .note{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-top:14px;
+    line-height:1.6;
+  }
+  .logic{
+    margin-top:56px;
+    padding-top:28px;
+    border-top:1px solid var(--line);
+  }
+  .logic h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:18px;
+    font-weight:600;
+    margin:0 0 16px;
+  }
+  .logic ol{
+    margin:0;
+    padding-left:20px;
+    color:var(--ink-soft);
+    font-size:14px;
+    line-height:1.8;
+  }
+  .logic li{margin-bottom:6px;}
+  @media (max-width:640px){
+    .grid, .results{grid-template-columns:1fr;}
+    h1{font-size:26px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Resale desk</p>
+    <h1>What's this phone worth today?</h1>
+    <p class="sub">Box-open drop, then straight-line depreciation — 33% by month 12, 25% every year after. Enter the details below.</p>
+  </header>
+
+  <div class="grid">
+    <div class="field">
+      <label for="price">Purchase price (₹)</label>
+      <input type="number" id="price" value="80000" min="0" />
+    </div>
+    <div class="field">
+      <label for="demand">Demand for this model</label>
+      <select id="demand">
+        <option value="10">High — 10% box-open drop</option>
+        <option value="15" selected>Medium — 15% box-open drop</option>
+        <option value="20">Low — 20% box-open drop</option>
+        <option value="custom">Custom %</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="pdate">Purchase date</label>
+      <input type="date" id="pdate" />
+    </div>
+    <div class="field">
+      <label for="sdate">Sale date</label>
+      <input type="date" id="sdate" />
+    </div>
+    <div class="field span2 custom-row" id="customWrap">
+      <label for="customPct">Custom box-open drop (%)</label>
+      <input type="number" id="customPct" value="15" min="0" max="40" />
+    </div>
+  </div>
+
+  <div class="results">
+    <div class="stat accent">
+      <p class="k">Estimated resale value</p>
+      <p class="v" id="outValue">₹0</p>
+    </div>
+    <div class="stat">
+      <p class="k">Total depreciation</p>
+      <p class="v" id="outPct">0%</p>
+    </div>
+    <div class="stat">
+      <p class="k">Time held</p>
+      <p class="v" id="outMonths">0 mo</p>
+    </div>
+  </div>
+
+  <div class="chart-block">
+    <div class="chart-head">
+      <p class="chart-title">Value curve — 0 to 36 months</p>
+      <span class="legend">
+        <span><span class="dot" style="background:#2F5D4C"></span>value</span>
+        <span><span class="dot" style="background:#C4552E"></span>sale point</span>
+      </span>
+    </div>
+    <svg id="curve" viewBox="0 0 880 280"></svg>
+    <p class="note">Dashed lines mark year boundaries, where the depreciation rate resets to 25% of the value at that point.</p>
+  </div>
+
+  <div class="logic">
+    <h2>How the number is built</h2>
+    <ol>
+      <li>Box opens on purchase day — value drops immediately by the box-open % (10–20%, based on demand).</li>
+      <li>The rest of year 1 depreciates in a straight line so total depreciation hits exactly 33% at the 12-month mark.</li>
+      <li>From year 2 onward, each year loses 25% of its starting value, spread evenly across the 12 months.</li>
+      <li>Selling partway through a year prorates that year's depreciation by the fraction of months elapsed.</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+(function(){
+  var priceEl = document.getElementById('price');
+  var demandEl = document.getElementById('demand');
+  var customWrap = document.getElementById('customWrap');
+  var customPctEl = document.getElementById('customPct');
+  var pdateEl = document.getElementById('pdate');
+  var sdateEl = document.getElementById('sdate');
+
+  var today = new Date();
+  var oneYearAgo = new Date(today); oneYearAgo.setFullYear(today.getFullYear()-1);
+  sdateEl.value = today.toISOString().slice(0,10);
+  pdateEl.value = oneYearAgo.toISOString().slice(0,10);
+
+  function valueAtMonths(P, d0, m){
+    if(m <= 0) return P;
+    if(m <= 12){
+      var frac = d0 + (0.33 - d0) * (m/12);
+      return P * (1 - frac);
+    }
+    var v = P * 0.67;
+    var fullYears = Math.floor(m/12);
+    var rem = m - fullYears*12;
+    for(var y=2; y<=fullYears; y++){ v = v * 0.75; }
+    v = v * (1 - 0.25*(rem/12));
+    return v;
+  }
+
+  function monthsBetween(d1, d2){
+    var days = (d2 - d1) / (1000*60*60*24);
+    return Math.max(0, days / (365.25/12));
+  }
+
+  function fmtINR(n){
+    return '₹' + Math.round(n).toLocaleString('en-IN');
+  }
+
+  function draw(){
+    var P = parseFloat(priceEl.value) || 0;
+    var demandVal = demandEl.value;
+    customWrap.style.display = demandVal === 'custom' ? 'block' : 'none';
+    var d0 = demandVal === 'custom' ? (parseFloat(customPctEl.value)||0)/100 : parseFloat(demandVal)/100;
+
+    var pdate = new Date(pdateEl.value);
+    var sdate = new Date(sdateEl.value);
+    var m = monthsBetween(pdate, sdate);
+
+    var val = valueAtMonths(P, d0, m);
+    var pct = P > 0 ? (1 - val/P)*100 : 0;
+
+    document.getElementById('outValue').textContent = fmtINR(val);
+    document.getElementById('outPct').textContent = pct.toFixed(1) + '%';
+    document.getElementById('outMonths').textContent = m.toFixed(1) + ' mo';
+
+    var svg = document.getElementById('curve');
+    var w = 880, h = 280, padL = 60, padR = 24, padT = 20, padB = 36;
+    var maxM = 36;
+    var innerW = w - padL - padR, innerH = h - padT - padB;
+
+    function xFor(mm){ return padL + (mm/maxM)*innerW; }
+    function yFor(vv){ return padT + innerH - (vv/(P||1))*innerH; }
+
+    var pts = [];
+    for(var mm=0; mm<=maxM; mm+=0.5){
+      var vv = valueAtMonths(P, d0, mm);
+      pts.push(xFor(mm).toFixed(1)+','+yFor(vv).toFixed(1));
+    }
+
+    var yearLines = '';
+    for(var yr=12; yr<maxM; yr+=12){
+      var x = xFor(yr).toFixed(1);
+      yearLines += '<line x1="'+x+'" y1="'+padT+'" x2="'+x+'" y2="'+(h-padB)+'" stroke="#DEDACD" stroke-width="1" stroke-dasharray="4 4"/>';
+      yearLines += '<text x="'+x+'" y="'+(h-padB+18)+'" font-family="IBM Plex Mono, monospace" font-size="11" fill="#3A4348" text-anchor="middle">'+ (yr/12) +'y</text>';
+    }
+    yearLines += '<text x="'+padL+'" y="'+(h-padB+18)+'" font-family="IBM Plex Mono, monospace" font-size="11" fill="#3A4348" text-anchor="middle">0</text>';
+    yearLines += '<text x="'+xFor(36).toFixed(1)+'" y="'+(h-padB+18)+'" font-family="IBM Plex Mono, monospace" font-size="11" fill="#3A4348" text-anchor="middle">3y</text>';
+
+    var yTop = fmtINR(P);
+    var yBottom = '₹0';
+    var yLabels =
+      '<text x="'+(padL-10)+'" y="'+(padT+5)+'" font-family="IBM Plex Mono, monospace" font-size="11" fill="#3A4348" text-anchor="end">'+yTop+'</text>' +
+      '<text x="'+(padL-10)+'" y="'+(h-padB)+'" font-family="IBM Plex Mono, monospace" font-size="11" fill="#3A4348" text-anchor="end">'+yBottom+'</text>';
+
+    var markX = xFor(Math.min(m,maxM));
+    var markY = yFor(val);
+
+    svg.innerHTML =
+      '<line x1="'+padL+'" y1="'+(h-padB)+'" x2="'+(w-padR)+'" y2="'+(h-padB)+'" stroke="#3A4348" stroke-width="1"/>' +
+      '<line x1="'+padL+'" y1="'+padT+'" x2="'+padL+'" y2="'+(h-padB)+'" stroke="#3A4348" stroke-width="1"/>' +
+      yearLines + yLabels +
+      '<polyline points="'+pts.join(' ')+'" fill="none" stroke="#2F5D4C" stroke-width="2.5"/>' +
+      '<circle cx="'+markX.toFixed(1)+'" cy="'+markY.toFixed(1)+'" r="6" fill="#C4552E"/>';
+  }
+
+  [priceEl, demandEl, customPctEl, pdateEl, sdateEl].forEach(function(el){
+    el.addEventListener('input', draw);
+    el.addEventListener('change', draw);
+  });
+  draw();
+})();
+</script>
+</body>
+</html>
